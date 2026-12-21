@@ -106,6 +106,37 @@
   .chip:hover { border-color: var(--moss); }
   .chip .chip-cal { font-family: var(--font-mono); font-size: 11px; color: var(--ink-soft); }
 
+  /* Food search */
+  .food-search { position: relative; }
+  .food-search input { width: 100%; font-family: var(--font-body); font-size: 14px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--bg); color: var(--ink); }
+  .food-search input:focus { outline: 2px solid var(--moss); outline-offset: 1px; }
+  .fs-results { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 20; background: var(--bg-elevated); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.18); max-height: 440px; overflow-y: auto; padding: 4px 0 6px; }
+  .fs-group { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); padding: 9px 12px 3px; }
+  .fs-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 12px; cursor: pointer; font-size: 13px; }
+  .fs-item.active, .fs-item:hover { background: var(--track); }
+  .fs-name { min-width: 0; }
+  .fs-name .main, .fs-name .sub { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fs-name .sub { font-size: 11px; color: var(--ink-soft); }
+  .fs-kcal { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-soft); white-space: nowrap; }
+  .fs-note { padding: 7px 12px; font-size: 12px; color: var(--ink-soft); }
+  .portion { margin-top: 10px; border: 1px solid var(--moss); border-radius: 12px; padding: 12px; background: var(--bg); }
+  .portion-head { display: flex; gap: 8px; align-items: flex-start; }
+  .portion-head .titles { flex: 1; min-width: 0; }
+  .portion-head strong { display: block; font-size: 13.5px; }
+  .portion-head .muted { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .portion .del { border: none; background: none; color: var(--ink-soft); cursor: pointer; font-size: 17px; line-height: 1; padding: 0 2px; opacity: .6; }
+  .portion .del:hover { opacity: 1; color: var(--rust); }
+  .portion-row { display: flex; gap: 6px; margin-top: 10px; }
+  .portion-row input, .portion-row select { font-family: var(--font-body); font-size: 13px; border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; background: var(--bg-elevated); color: var(--ink); min-width: 0; }
+  .portion-row input:focus, .portion-row select:focus { outline: 2px solid var(--moss); outline-offset: 1px; }
+  .portion-row #fpAmt { flex: 0 0 76px; }
+  .portion-row #fpUnit { flex: 1; }
+  .portion-row #fpDate { width: 140px; }
+  .portion-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; }
+  .portion-preview { font-family: var(--font-mono); font-size: 12px; margin-top: 10px; }
+  .portion-preview b { font-size: 14px; font-weight: 500; }
+  details.manual summary { cursor: pointer; font-size: 12.5px; color: var(--ink-soft); margin-top: 12px; }
+
   /* Water */
   .water-big { font-family: var(--font-mono); font-size: 26px; font-weight: 500; }
   .water-big .unit { font-size: 12px; color: var(--ink-soft); margin-left: 4px; }
@@ -879,21 +910,29 @@ function render() {
 
         <div class="panel">
           <div class="panel-head"><h3>Food today</h3><span class="muted">${d.todaysFood.length} entr${d.todaysFood.length === 1 ? "y" : "ies"}</span></div>
-          <ul class="log-list">
+          <div class="food-search">
+            <input id="foodSearch" autocomplete="off" spellcheck="false" placeholder="Add food: 2 bananas, 200g chicken, frutabela…" />
+            <div id="foodResults" class="fs-results" hidden></div>
+          </div>
+          <div id="foodPortion"></div>
+          <ul class="log-list" style="margin-top:8px">
             ${d.todaysFood.length === 0 ? `<li class="muted empty">Nothing logged yet today.</li>` : ""}
             ${d.todaysFood.map((f) => entryRow("food", f, true)).join("")}
           </ul>
-          <div class="inline-form">
-            <input id="foodDesc" placeholder="What did you eat?" />
-            <input type="number" id="foodCal" class="cal-input" placeholder="kcal" />
-            <button class="btn" id="logFoodBtn">+</button>
-          </div>
-          <div class="macro-form">
-            <input type="number" id="foodP" placeholder="P" title="Protein (g)" />
-            <input type="number" id="foodC" placeholder="C" title="Carbs (g)" />
-            <input type="number" id="foodF" placeholder="F" title="Fat (g)" />
-            <span class="muted">macros optional · kcal auto-fills from macros</span>
-          </div>
+          <details class="manual">
+            <summary>Enter manually</summary>
+            <div class="inline-form">
+              <input id="foodDesc" placeholder="What did you eat?" />
+              <input type="number" id="foodCal" class="cal-input" placeholder="kcal" />
+              <button class="btn" id="logFoodBtn">+</button>
+            </div>
+            <div class="macro-form">
+              <input type="number" id="foodP" placeholder="P" title="Protein (g)" />
+              <input type="number" id="foodC" placeholder="C" title="Carbs (g)" />
+              <input type="number" id="foodF" placeholder="F" title="Fat (g)" />
+              <span class="muted">macros optional · kcal auto-fills from macros</span>
+            </div>
+          </details>
           ${d.favorites.length ? `<div class="muted" style="margin-top:12px">Quick add:</div>
           <div class="chips" id="favChips">
             ${d.favorites.map((f, i) => `<span class="chip" data-fav="${i}">${escapeHtml(f.description.length > 26 ? f.description.slice(0, 25) + "…" : f.description)}<span class="chip-cal">${f.calories}</span></span>`).join("")}
@@ -1090,6 +1129,356 @@ function openSettingsModal() {
 }
 
 /* ============================================================
+   FOOD SEARCH — your history, common foods, Open Food Facts
+   ============================================================ */
+// Approximate per-100 g (or ml) values from standard nutrition tables:
+// [name, kcal, protein, carbs, fat, portion name, portion grams, liquid]
+const COMMON_FOODS = [
+  ["Apple", 52, 0.3, 13.8, 0.2, "piece", 182], ["Avocado", 160, 2, 8.5, 14.7, "piece", 150],
+  ["Banana", 89, 1.1, 22.8, 0.3, "piece", 118], ["Grapes", 69, 0.7, 18.1, 0.2],
+  ["Nectarine", 44, 1.1, 10.6, 0.3, "piece", 142], ["Orange", 47, 0.9, 11.8, 0.1, "piece", 131],
+  ["Peach", 39, 0.9, 9.5, 0.3, "piece", 150], ["Pear", 57, 0.4, 15.2, 0.1, "piece", 178],
+  ["Strawberries", 32, 0.7, 7.7, 0.3], ["Watermelon", 30, 0.6, 7.6, 0.2],
+  ["Broccoli", 34, 2.8, 6.6, 0.4], ["Carrot", 41, 0.9, 9.6, 0.2, "piece", 61],
+  ["Cucumber", 15, 0.7, 3.6, 0.1, "piece", 300], ["Lettuce", 15, 1.4, 2.9, 0.2],
+  ["Onion", 40, 1.1, 9.3, 0.1, "piece", 110], ["Bell pepper", 31, 1, 6, 0.3, "piece", 120],
+  ["Tomato", 18, 0.9, 3.9, 0.2, "piece", 123], ["Potato, boiled", 87, 1.9, 20.1, 0.1, "piece", 173],
+  ["French fries", 312, 3.4, 41, 15], ["Rice, cooked", 130, 2.7, 28.2, 0.3],
+  ["Pasta, cooked", 158, 5.8, 30.9, 0.9], ["Oats, dry", 389, 16.9, 66.3, 6.9],
+  ["White bread", 265, 9, 49, 3.2, "slice", 30], ["Wholegrain bread", 247, 13, 41, 3.4, "slice", 32],
+  ["Bread roll (žemlja)", 293, 9.9, 52.7, 4.3, "piece", 57], ["Egg", 143, 12.6, 0.7, 9.5, "piece", 50],
+  ["Chicken breast, cooked", 165, 31, 0, 3.6], ["Chicken thigh, cooked", 209, 26, 0, 10.9],
+  ["Beef mince, cooked", 250, 26, 0, 15], ["Salmon, cooked", 206, 22, 0, 12.4],
+  ["Tuna, canned in water", 116, 25.5, 0, 0.8], ["Ham, sliced", 163, 16.6, 3.8, 8.6, "slice", 28],
+  ["Mozzarella", 300, 22.2, 2.2, 22.4], ["Hard cheese (cheddar)", 403, 24.9, 1.3, 33.1, "slice", 21],
+  ["Feta", 264, 14.2, 4.1, 21.3], ["Cottage cheese", 98, 11.1, 3.4, 4.3],
+  ["Plain yogurt", 61, 3.5, 4.7, 3.3], ["Milk, whole", 61, 3.2, 4.8, 3.3, "glass", 250, true],
+  ["Butter", 717, 0.9, 0.1, 81.1, "tbsp", 14], ["Olive oil", 884, 0, 0, 100, "tbsp", 13.5],
+  ["Mayonnaise", 680, 1, 0.6, 75, "tbsp", 14], ["Ketchup", 101, 1, 27.4, 0.1, "tbsp", 17],
+  ["Peanut butter", 588, 25, 20, 50, "tbsp", 16], ["Honey", 304, 0.3, 82.4, 0, "tbsp", 21],
+  ["Sugar", 387, 0, 100, 0, "tsp", 4], ["Almonds", 579, 21.2, 21.6, 49.9],
+  ["Dark chocolate (70%)", 598, 7.8, 45.9, 42.6], ["Lentils, cooked", 116, 9, 20.1, 0.4],
+  ["Chickpeas, cooked", 164, 8.9, 27.4, 2.6], ["Pizza, cheese/margherita", 266, 11.4, 33, 9.7, "slice", 107],
+  ["Coca-Cola", 42, 0, 10.6, 0, "can (330 ml)", 330, true], ["Orange juice", 45, 0.7, 10.4, 0.2, "glass", 250, true],
+  ["Beer (lager)", 43, 0.5, 3.6, 0, "bottle (500 ml)", 500, true], ["Red wine", 85, 0.1, 2.6, 0, "glass", 150, true],
+].map(([name, k, p, c, f, portion, portionG, liquid]) => ({
+  source: "common", name, sub: "", liquid: !!liquid, per100: { k, p, c, f },
+  units: portion ? [{ key: "portion", label: portion, grams: portionG }] : [],
+}));
+
+const OFF_URL = "https://search.openfoodfacts.org/search";
+const OFF_FIELDS = "code,product_name,brands,nutriments,serving_quantity,serving_size,product_quantity,product_quantity_unit,quantity";
+
+const normText = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const stem = (t) => (t.length > 3 && t.endsWith("es") ? t.slice(0, -2) : t.length > 3 && t.endsWith("s") ? t.slice(0, -1) : t);
+const fmtAmt = (n) => String(Math.round(n * 100) / 100);
+function decodeEntities(s) { const t = document.createElement("textarea"); t.innerHTML = s; return t.value; }
+
+// "200g chicken" → { amount: 200, unit: "g", query: "chicken" }; "2 bananas" → { amount: 2, unit: null, ... }
+function parseFoodQuery(text) {
+  const m = text.match(/^\s*(\d+(?:[.,]\d+)?)\s*(?:(kg|g|gr|grams?|dag|dkg|ml|dl|cl|l|x|×|pcs?|pieces?)(?=\s|$))?\s*(?:of\s+)?(.*)$/i);
+  if (!m || !m[3].trim()) return { amount: null, unit: null, query: text.trim() };
+  let amount = parseFloat(m[1].replace(",", "."));
+  const u = (m[2] || "").toLowerCase();
+  let unit = null;
+  if (["kg"].includes(u)) { amount *= 1000; unit = "g"; }
+  else if (["dag", "dkg"].includes(u)) { amount *= 10; unit = "g"; }
+  else if (["g", "gr", "gram", "grams"].includes(u)) unit = "g";
+  else if (u === "l") { amount *= 1000; unit = "g"; }
+  else if (u === "dl") { amount *= 100; unit = "g"; }
+  else if (u === "cl") { amount *= 10; unit = "g"; }
+  else if (u === "ml") unit = "g";
+  return { amount, unit, query: m[3].trim() };
+}
+
+function matchScore(text, tokens) {
+  const t = normText(text);
+  let score = 0;
+  for (const tok of tokens) {
+    const s = stem(tok);
+    const i = t.indexOf(s);
+    if (i < 0) return -1;
+    score += i === 0 ? 3 : /[^a-z0-9]/.test(t[i - 1]) ? 2 : 1;
+  }
+  return score;
+}
+
+function historyFoods() {
+  const map = new Map();
+  for (const f of State.data.foodLog) {
+    const key = normText(f.description.trim());
+    const cur = map.get(key);
+    if (!cur) map.set(key, { entry: f, count: 1 });
+    else { cur.count++; if (f.date >= cur.entry.date) cur.entry = f; }
+  }
+  return [...map.values()].map(({ entry, count }) => ({
+    source: "history", name: entry.description, sub: `logged ${count}×`, count, entry, units: [],
+  }));
+}
+
+function offToItem(p) {
+  const n = p.nutriments || {};
+  const name = decodeEntities(String(p.product_name || "")).trim();
+  if (!name) return null;
+  const num0 = (v) => (v == null || v === "" || !isFinite(+v) ? null : +v);
+  let k = num0(n["energy-kcal_100g"]);
+  const pr = num0(n.proteins_100g), c = num0(n.carbohydrates_100g), f = num0(n.fat_100g);
+  if (k == null && pr != null && c != null && f != null) k = pr * 4 + c * 4 + f * 9;
+  if (k == null || k < 0 || k > 950) return null;
+  const brandList = Array.isArray(p.brands) ? p.brands : String(p.brands || "").split(",");
+  const brand = [...new Set(brandList.map((b) => decodeEntities(String(b).replace(/^[a-z]{2}:/, "")).trim()).filter(Boolean))][0] || "";
+  const liquid = /^(ml|cl|l)$/i.test(p.product_quantity_unit || "") || /\d\s*(ml|cl|l)\b/i.test(p.quantity || "");
+  const u = liquid ? "ml" : "g";
+  const units = [];
+  const pq = num0(p.product_quantity), sq = num0(p.serving_quantity);
+  if (pq && pq > 0 && pq <= 5000) units.push({ key: "package", label: `package (${fmtAmt(pq)} ${u})`, grams: pq });
+  if (sq && sq > 0 && sq !== pq) units.push({ key: "serving", label: `serving (${fmtAmt(sq)} ${u})`, grams: sq });
+  return { source: "off", name, sub: brand, liquid, per100: { k, p: pr, c, f }, units, code: p.code };
+}
+
+const FoodSearch = {
+  items: [], active: -1, online: { q: "", status: "idle", items: [] },
+  cache: new Map(), timer: null, ctrl: null, picked: null,
+
+  els() {
+    return { input: document.getElementById("foodSearch"), box: document.getElementById("foodResults"), portion: document.getElementById("foodPortion") };
+  },
+
+  onInput() {
+    const { input } = this.els();
+    const parsed = parseFoodQuery(input.value);
+    const q = parsed.query;
+    clearTimeout(this.timer);
+    if (q.length < 2) { this.close(); return; }
+    if (q.length >= 3) {
+      const key = normText(q);
+      if (this.cache.has(key)) this.online = { q: key, status: "done", items: this.cache.get(key) };
+      else {
+        this.online = { q: key, status: "loading", items: [] };
+        this.timer = setTimeout(() => this.searchOnline(q, key), 450);
+      }
+    } else this.online = { q: "", status: "idle", items: [] };
+    this.renderResults();
+  },
+
+  async searchOnline(q, key) {
+    this.ctrl?.abort();
+    this.ctrl = new AbortController();
+    try {
+      const url = OFF_URL + "?" + new URLSearchParams({ q, page_size: "24", fields: OFF_FIELDS });
+      const res = await fetch(url, { signal: this.ctrl.signal });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      const seen = new Set();
+      const items = (data.hits || []).map(offToItem).filter((it) => {
+        if (!it) return false;
+        const sig = normText(it.name + "|" + it.sub) + "|" + Math.round(it.per100.k);
+        if (seen.has(sig)) return false;
+        seen.add(sig);
+        return true;
+      }).slice(0, 8);
+      this.cache.set(key, items);
+      if (this.online.q === key) { this.online = { q: key, status: "done", items }; this.renderResults(); }
+    } catch (e) {
+      if (e.name === "AbortError") return;
+      console.error("Food search failed", e);
+      if (this.online.q === key) { this.online = { q: key, status: "error", items: [] }; this.renderResults(); }
+    }
+  },
+
+  renderResults() {
+    const { input, box } = this.els();
+    if (!input || !box) return;
+    const parsed = parseFoodQuery(input.value);
+    const tokens = normText(parsed.query).split(/[^a-z0-9]+/).filter(Boolean);
+    const rank = (list, n, bonus) => list
+      .map((it) => ({ it, s: matchScore(it.name + " " + (it.sub || ""), tokens) }))
+      .filter((x) => x.s >= 0 && tokens.length)
+      .map((x) => ({ it: x.it, s: x.s + (bonus ? bonus(x.it) : 0) }))
+      .sort((a, b) => b.s - a.s).slice(0, n).map((x) => x.it);
+    const hist = rank(historyFoods(), 5, (it) => Math.min(it.count, 5) * 0.5);
+    const common = rank(COMMON_FOODS, 5);
+    const online = this.online.status === "done" ? this.online.items : [];
+    // a typed weight/volume suits measurable foods better than a past entry
+    const groups = parsed.unit === "g" ? [["common", common], ["hist", hist]] : [["hist", hist], ["common", common]];
+    this.items = [...groups[0][1], ...groups[1][1], ...online];
+    if (this.active >= this.items.length) this.active = this.items.length - 1;
+    if (this.active < 0 && this.items.length) this.active = 0;
+
+    let i = 0, html = "";
+    const row = (it) => {
+      const kcal = it.source === "history" ? `${Math.round(it.entry.calories)} kcal`
+        : `${Math.round(it.per100.k)} kcal/100${it.liquid ? "ml" : "g"}`;
+      const idx = i++;
+      return `<div class="fs-item${idx === this.active ? " active" : ""}" data-fs="${idx}">
+        <span class="fs-name"><span class="main">${escapeHtml(it.name)}</span>${it.sub ? `<span class="sub">${escapeHtml(it.sub)}</span>` : ""}</span>
+        <span class="fs-kcal">${kcal}</span></div>`;
+    };
+    for (const [key, list] of groups) {
+      if (!list.length) continue;
+      html += `<div class="fs-group">${key === "hist" ? "Your foods" : "Common foods · average values"}</div>` + list.map(row).join("");
+    }
+    if (parsed.query.length >= 3) {
+      html += `<div class="fs-group">Products · Open Food Facts</div>`;
+      if (this.online.status === "loading") html += `<div class="fs-note">Searching products…</div>`;
+      else if (this.online.status === "error") html += `<div class="fs-note">Product search is unavailable right now. Try again in a moment.</div>`;
+      else if (!online.length) html += `<div class="fs-note">No products found.</div>`;
+      else html += online.map(row).join("");
+    }
+    if (!html) html = `<div class="fs-note">No matches. Use "Enter manually" below.</div>`;
+    box.innerHTML = html;
+    box.hidden = false;
+    box.querySelectorAll("[data-fs]").forEach((el) => {
+      el.onmousedown = (ev) => { ev.preventDefault(); this.pick(num(el.getAttribute("data-fs"))); };
+    });
+    box.querySelector(".fs-item.active")?.scrollIntoView({ block: "nearest" });
+  },
+
+  onKey(ev) {
+    const { box } = this.els();
+    if (ev.key === "Escape") { this.close(); return; }
+    if (box.hidden || !this.items.length) return;
+    if (ev.key === "ArrowDown") { ev.preventDefault(); this.active = (this.active + 1) % this.items.length; this.renderResults(); }
+    else if (ev.key === "ArrowUp") { ev.preventDefault(); this.active = (this.active - 1 + this.items.length) % this.items.length; this.renderResults(); }
+    else if (ev.key === "Enter") { ev.preventDefault(); this.pick(Math.max(0, this.active)); }
+  },
+
+  close() {
+    const { box } = this.els();
+    if (box) { box.hidden = true; box.innerHTML = ""; }
+    this.items = []; this.active = -1;
+  },
+
+  // Units offered for an item; "g" is grams or millilitres, "x" multiplies a history entry
+  unitsFor(it) {
+    if (it.source === "history") return [{ key: "x", label: "× as logged before", grams: null }];
+    return [...it.units, { key: "g", label: it.liquid ? "ml" : "g", grams: 1 }];
+  },
+
+  pick(i) {
+    const it = this.items[i];
+    if (!it) return;
+    const { input } = this.els();
+    const parsed = parseFoodQuery(input.value);
+    const units = this.unitsFor(it);
+    let unit = units[0].key, amount = 1;
+    if (it.source === "history") {
+      // "2 bananas" vs a logged "1 banana" → 2×; vs a logged "2 bananas (…)" → 1×
+      const lead = parseFloat((it.name.match(/^\s*(\d+(?:[.,]\d+)?)\s*(?:x|×)?\s/i) || [])[1]?.replace(",", "."));
+      amount = parsed.unit || !parsed.amount ? 1 : lead > 0 ? parsed.amount / lead : parsed.amount;
+    }
+    else if (parsed.unit === "g") { unit = "g"; amount = parsed.amount; }
+    else if (units[0].key === "g") amount = 100;
+    else amount = parsed.amount || 1;
+    this.picked = it;
+    this.close();
+    this.renderPortion(unit, amount);
+  },
+
+  compute(it, unitKey, amount) {
+    if (it.source === "history") {
+      const e = it.entry, r = (v) => (v == null ? null : num(v) * amount);
+      return { grams: null, k: num(e.calories) * amount, p: r(e.protein), c: r(e.carbs), f: r(e.fat) };
+    }
+    const u = this.unitsFor(it).find((x) => x.key === unitKey);
+    const grams = u.grams * amount, m = grams / 100, r = (v) => (v == null ? null : v * m);
+    return { grams, k: it.per100.k * m, p: r(it.per100.p), c: r(it.per100.c), f: r(it.per100.f) };
+  },
+
+  describe(it, unitKey, amount, grams) {
+    if (it.source === "history") return amount === 1 ? it.name : `${fmtAmt(amount)}× ${it.name}`;
+    const base = it.sub ? `${it.name} (${it.sub})` : it.name;
+    const g = it.liquid ? "ml" : "g";
+    if (unitKey === "g") return `${base}, ${fmtAmt(amount)} ${g}`;
+    const u = this.unitsFor(it).find((x) => x.key === unitKey);
+    const label = u.label.replace(/\s*\(.*\)$/, "");
+    const plural = amount === 1 || /^(tbsp|tsp)$/.test(label) ? label : label === "glass" ? "glasses" : label + "s";
+    return `${base}, ${fmtAmt(amount)} ${plural} (${fmtAmt(Math.round(grams))} ${g})`;
+  },
+
+  renderPortion(unitKey, amount) {
+    const { portion } = this.els();
+    const it = this.picked;
+    if (!portion || !it) return;
+    const units = this.unitsFor(it);
+    const src = it.source === "history" ? "From your history" : it.source === "common" ? "Common food · average values" : `Open Food Facts${it.sub ? " · " + it.sub : ""}`;
+    portion.innerHTML = `
+      <div class="portion">
+        <div class="portion-head">
+          <div class="titles"><strong>${escapeHtml(it.name)}</strong><span class="muted">${escapeHtml(src)}</span></div>
+          <button class="del" id="fpClose" title="Cancel">×</button>
+        </div>
+        <div class="portion-row">
+          <input type="number" id="fpAmt" min="0" step="any" value="${fmtAmt(amount)}" />
+          <select id="fpUnit">${units.map((u) => `<option value="${u.key}" ${u.key === unitKey ? "selected" : ""}>${escapeHtml(u.label)}</option>`).join("")}</select>
+        </div>
+        <div class="portion-preview" id="fpPreview"></div>
+        <div class="portion-foot">
+          <div class="portion-row" style="margin:0"><input type="date" id="fpDate" value="${todayStr()}" max="${todayStr()}" /></div>
+          <button class="btn" id="fpAdd">Add</button>
+        </div>
+      </div>`;
+    const amt = document.getElementById("fpAmt"), unitSel = document.getElementById("fpUnit");
+    const update = () => {
+      const v = this.compute(it, unitSel.value, num(amt.value));
+      const mac = (l, x) => (x == null ? "" : ` · ${l} ${Math.round(x)}`);
+      document.getElementById("fpPreview").innerHTML = `<b>${Math.round(v.k)}</b> kcal${mac("P", v.p)}${mac("C", v.c)}${mac("F", v.f)}`;
+    };
+    let prevUnit = unitKey;
+    amt.oninput = update;
+    unitSel.onchange = () => {
+      // keep the same quantity when switching between grams and a portion
+      const grams = this.compute(it, prevUnit, num(amt.value)).grams;
+      const u = units.find((x) => x.key === unitSel.value);
+      if (grams != null && u.grams) amt.value = unitSel.value === "g" ? fmtAmt(Math.round(grams)) : "1";
+      prevUnit = unitSel.value;
+      update();
+    };
+    amt.onkeydown = (ev) => { if (ev.key === "Enter") this.add(); if (ev.key === "Escape") this.cancel(); };
+    document.getElementById("fpAdd").onclick = () => this.add();
+    document.getElementById("fpClose").onclick = () => this.cancel();
+    update();
+    amt.focus();
+    amt.select();
+  },
+
+  cancel() {
+    this.picked = null;
+    const { portion, input } = this.els();
+    if (portion) portion.innerHTML = "";
+    input?.focus();
+  },
+
+  add() {
+    const it = this.picked;
+    if (!it) return;
+    const amount = num(document.getElementById("fpAmt").value);
+    const unitKey = document.getElementById("fpUnit").value;
+    if (amount <= 0) return;
+    const v = this.compute(it, unitKey, amount);
+    const r1 = (x) => (x == null ? null : Math.round(x * 10) / 10);
+    State.data.foodLog.push({
+      id: uid(), date: document.getElementById("fpDate").value || todayStr(),
+      description: this.describe(it, unitKey, amount, v.grams),
+      calories: Math.round(v.k), protein: r1(v.p), carbs: r1(v.c), fat: r1(v.f),
+    });
+    this.picked = null;
+    State.scheduleSave();
+    render();
+    document.getElementById("foodSearch")?.focus();
+  },
+
+  wire() {
+    const { input } = this.els();
+    if (!input) return;
+    input.oninput = () => { this.active = 0; this.onInput(); };
+    input.onkeydown = (ev) => this.onKey(ev);
+    input.onfocus = () => { if (input.value.trim().length >= 2) this.onInput(); };
+    input.onblur = () => setTimeout(() => this.close(), 120);
+  },
+};
+
+/* ============================================================
    EVENT WIRING
    ============================================================ */
 function wireEvents() {
@@ -1116,6 +1505,8 @@ function wireEvents() {
     State.scheduleSave();
     render();
   };
+
+  FoodSearch.wire();
 
   document.getElementById("logFoodBtn").onclick = () => {
     const desc = document.getElementById("foodDesc").value.trim();

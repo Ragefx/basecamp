@@ -7,6 +7,11 @@ A single-file calorie & body-weight tracker with a mountain-climb metaphor
 
 ## Features
 
+- **Food search** — type what you ate (`2 bananas`, `200g chicken`,
+  `frutabela`) and pick from suggestions: your own past entries, ~50 common
+  foods with average values, and branded products from
+  [Open Food Facts](https://world.openfoodfacts.org). Choose the portion
+  (grams/ml, piece, serving, package) and date, see kcal and macros, add.
 - **Calories in / out** — log food and activity, with BMR → TDEE → daily
   target (Mifflin-St Jeor) and a live remaining budget.
 - **Macro tracking** — optional protein / carbs / fat per food entry, with
